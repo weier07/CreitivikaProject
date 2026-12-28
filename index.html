@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeSchool Card Maker</title>
+
+    <!-- Библиотека для сохранения JPG -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+
+<body>
+
+    <h1>CodeSchool Card Maker</h1>
+    <p>Конструктор карточек ученических проектов</p>
+
+    <hr>
+
+    <h2>Заполнение карточки</h2>
+
+    <label>Название проекта:</label><br>
+    <input type="text" id="projectName"
+           placeholder="Например, Secret Laboratory"><br><br>
+
+    <label>Имя разработчика:</label><br>
+    <input type="text" id="developer"
+           placeholder="Имя и фамилия"><br><br>
+
+    <label>Учебная группа:</label><br>
+    <select id="group">
+        <option>Python Start</option>
+        <option>Python Pro</option>
+        <option>Python Developer</option>
+        <option>GameDev Middle</option>
+    </select><br><br>
+
+    <label>Описание проекта:</label><br>
+    <textarea id="description" rows="5"
+              placeholder="Расскажите о проекте..."></textarea><br><br>
+
+    <label>Логотип школы:</label><br>
+    <input type="file" id="logoInput" accept="image/*"><br><br>
+
+    <label>Изображение проекта:</label><br>
+    <input type="file" id="projectInput" accept="image/*"><br><br>
+
+    <hr>
+
+    <h2>Предварительный просмотр</h2>
+
+    <!-- Карточка проекта -->
+    <div id="card"
+         style="
+            width: 500px;
+            padding: 25px;
+            background: #142D4E;
+            color: white;
+            font-family: Arial;
+            box-sizing: border-box;
+            border-radius: 15px;
+         ">
+
+        <div style="text-align: center;">
+
+            <img id="logoPreview"
+                 style="
+                    max-width: 100px;
+                    max-height: 80px;
+                    object-fit: contain;
+                 ">
+
+            <h2>CodeSchool</h2>
+            <p>Образовательная среда программирования</p>
+
+        </div>
+
+        <hr>
+
+        <p id="groupPreview">PYTHON START</p>
+
+        <h1 id="namePreview">Название проекта</h1>
+
+        <img id="projectPreview"
+             style="
+                width: 100%;
+                max-height: 250px;
+                object-fit: contain;
+                background: #ffffff;
+                border-radius: 10px;
+             ">
+
+        <h3>О проекте</h3>
+
+        <p id="descriptionPreview">
+            Здесь будет описание проекта.
+        </p>
+
+        <hr>
+
+        <h3>Разработчик</h3>
+
+        <p id="developerPreview">Имя разработчика</p>
+
+        <hr>
+
+        <p style="text-align: center;">
+            Разработано в рамках CodeSchool
+        </p>
+
+    </div>
+
+    <br>
+
+    <button onclick="downloadCard()">
+        Скачать карточку JPG
+    </button>
+
+    <script>
+
+        // Получение элементов формы
+
+        const projectName = document.getElementById("projectName");
+        const developer = document.getElementById("developer");
+        const group = document.getElementById("group");
+        const description = document.getElementById("description");
+
+        // Обновление текста карточки
+
+        function updateCard() {
+
+            document.getElementById("namePreview").textContent =
+                projectName.value || "Название проекта";
+
+            document.getElementById("developerPreview").textContent =
+                developer.value || "Имя разработчика";
+
+            document.getElementById("groupPreview").textContent =
+                group.value.toUpperCase();
+
+            document.getElementById("descriptionPreview").textContent =
+                description.value || "Здесь будет описание проекта.";
+
+        }
+
+        // Отслеживание изменений формы
+
+        projectName.addEventListener("input", updateCard);
+        developer.addEventListener("input", updateCard);
+        group.addEventListener("change", updateCard);
+        description.addEventListener("input", updateCard);
+
+        // Загрузка изображений
+
+        function loadImage(inputId, previewId) {
+
+            const input = document.getElementById(inputId);
+
+            input.addEventListener("change", function() {
+
+                const file = this.files[0];
+
+                if (!file) return;
+
+                if (!file.type.startsWith("image/")) {
+                    alert("Выберите изображение!");
+                    return;
+                }
+
+                const reader = new FileReader();
+
+                reader.onload = function(event) {
+
+                    document.getElementById(previewId).src =
+                        event.target.result;
+
+                };
+
+                reader.readAsDataURL(file);
+
+            });
+
+        }
+
+        // Подключение загрузчиков
+
+        loadImage("logoInput", "logoPreview");
+        loadImage("projectInput", "projectPreview");
+
+        // Сохранение карточки в JPG
+
+        async function downloadCard() {
+
+            const card = document.getElementById("card");
+
+            if (typeof html2canvas === "undefined") {
+                alert("Не удалось загрузить библиотеку html2canvas.");
+                return;
+            }
+
+            try {
+
+                const canvas = await html2canvas(card, {
+                    scale: 2,
+                    backgroundColor: "#142D4E"
+                });
+
+                const link = document.createElement("a");
+
+                link.download = "CodeSchool_Project.jpg";
+
+                link.href = canvas.toDataURL("image/jpeg", 0.95);
+
+                link.click();
+
+            } catch (error) {
+
+                alert("Ошибка при создании изображения.");
+
+                console.error(error);
+
+            }
+
+        }
+
+        updateCard();
+
+    </script>
+
+</body>
+</html>
